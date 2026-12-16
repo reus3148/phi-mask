@@ -320,18 +320,25 @@
       return offKeys[sp.key] || offGroups[sp.group] || (mode === 'keep' && sp.type === 'date');
     }
 
+    // 기준일(D0) = 가장 자주 나오는 날(보통 이번 내원일). 같으면 이른 날. 그 전의 날은 [D-n].
     var base = null;
-    if (mode === 'relative') spans.forEach(function (sp) {
-      if (sp.type === 'date' && sp.date && !isOff(sp)) {
+    if (mode === 'relative') {
+      var freq = {}, best = 0;
+      spans.forEach(function (sp) {
+        if (sp.type !== 'date' || !sp.date || isOff(sp)) return;
         var n = dayNumber(sp.date);
-        if (base === null || n < base) base = n;
-      }
-    });
+        freq[n] = (freq[n] || 0) + 1;
+        if (freq[n] > best || (freq[n] === best && n < base)) { best = freq[n]; base = n; }
+      });
+    }
 
     var tokenOf = {}, counter = {}, map = [], counts = {}, segments = [], out = '', pos = 0;
     function token(sp) {
       if (sp.type === 'age') return '90+';
-      if (sp.type === 'date' && mode === 'relative' && sp.date) return '[D+' + (dayNumber(sp.date) - base) + ']';
+      if (sp.type === 'date' && mode === 'relative' && sp.date) {
+        var diff = dayNumber(sp.date) - base;
+        return '[D' + (diff < 0 ? '-' + (-diff) : '+' + diff) + ']';
+      }
       var k = sp.type + '|' + sp.key;
       if (!tokenOf[k]) {
         var label = TYPES[sp.type][1];
