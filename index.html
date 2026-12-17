@@ -49,7 +49,7 @@
         <h2>가린 결과</h2>
         <span class="grow"></span>
         <label class="sel" for="dateMode">날짜
-          <select id="dateMode">
+          <select id="dateMode" autocomplete="off">
             <option value="relative">간격만 남김 [D+3]</option>
             <option value="mask">모두 가림</option>
             <option value="keep">그대로 둠</option>
@@ -58,6 +58,7 @@
         <button type="button" class="btn primary" id="copyBtn">복사</button>
       </div>
       <div class="groups" id="groups" aria-label="가린 종류"></div>
+      <div class="warn" id="warn" role="status" hidden><span id="warnText"></span><button type="button" class="btn" id="warnReset">모두 다시 가리기</button></div>
       <div class="out" id="out" tabindex="0" aria-label="가린 결과"></div>
       <div class="under">
         <form class="addrow" id="addForm">
@@ -66,7 +67,7 @@
           <button type="submit" class="btn">가리기</button>
         </form>
         <div class="terms" id="terms"></div>
-        <label class="check" for="note"><input type="checkbox" id="note" checked> 복사할 때 표시 설명 한 줄을 앞에 붙이기</label>
+        <label class="check" for="note"><input type="checkbox" id="note" checked autocomplete="off"> 복사할 때 표시 설명 한 줄을 앞에 붙이기</label>
         <p class="hint">가린 표시를 누르면 원래 글자로 돌아가고, 결과에서 글자를 끌어 고르면 가릴 수 있습니다. 자동 찾기는 완벽하지 않으니 복사하기 전에 한 번 훑어보세요.</p>
       </div>
     </div>

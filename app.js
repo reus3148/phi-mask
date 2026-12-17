@@ -56,6 +56,16 @@
     });
     if (!any) groups.appendChild(el('span', 'none', text.trim() ? '찾은 개인정보가 없습니다. 그래도 한 번 훑어보세요.' : ''));
 
+    // 가리지 않고 둔 것이 있으면 결과 위에 알린다
+    var left = [], mode = $('dateMode').value, nDate = 0;
+    spans.forEach(function (sp) { if (sp.type === 'date') nDate++; });
+    if (mode === 'keep' && nDate && !S.offGroups.date) left.push('날짜 ' + nDate + '곳 (날짜: 그대로 둠)');
+    P.GROUPS.forEach(function (g) { if (S.offGroups[g[0]] && present[g[0]]) left.push(g[1] + ' ' + present[g[0]] + '곳'); });
+    var nKeys = Object.keys(S.offKeys).length;
+    if (nKeys) left.push('직접 푼 표시 ' + nKeys + '가지');
+    $('warn').hidden = !left.length;
+    $('warnText').textContent = '가리지 않은 것: ' + left.join(', ');
+
     terms.textContent = '';
     S.extra.forEach(function (t, i) {
       var b = el('button', 'term g-custom', t);
@@ -202,6 +212,12 @@
     addTerm(floatBtn.dataset.term || '');
     floatBtn.hidden = true;
     window.getSelection().removeAllRanges();
+  });
+
+  $('warnReset').addEventListener('click', function () {
+    S.offKeys = {}; S.offGroups = {};
+    $('dateMode').value = 'relative';
+    render();
   });
 
   /* 복사·되돌리기 */

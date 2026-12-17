@@ -124,7 +124,7 @@
       '검체\\s?번호|처방\\s?번호|바코드(?:\\s?번호)?|보험증?\\s?번호|증\\s?번호|면허\\s?번호|의사\\s?면허|사번|' +
       '[Cc]hart\\s?(?:[Nn]o\\.?|#)|MRN|[Pp]atient\\s?ID|PID|[Pp]t\\.?\\s?ID|[Uu]nit\\s?[Nn]o\\.?|' +
       '[Aa]ccession\\s?(?:[Nn]o\\.?|#)|[Ss]pecimen\\s?(?:[Nn]o\\.?|ID)|[Hh]osp(?:ital)?\\.?\\s?[Nn]o\\.?|ID)';
-    each(new RegExp('(?<![A-Za-z가-힣])' + ID_LABEL + '\\s*[:：#]?\\s*([A-Za-z0-9][A-Za-z0-9-]{3,})', 'dg'), function (m) {
+    each(new RegExp('(?<![A-Za-z가-힣])' + ID_LABEL + '\\s*[:：#]?\\s*(?:제\\s?)?([A-Za-z0-9][A-Za-z0-9-]{3,})', 'dg'), function (m) {
       if (/\d/.test(m[1])) add(grp(m, 1)[0], grp(m, 1)[1], 'id');
     });
 
@@ -164,6 +164,18 @@
       }
       if (!y) for (var j = 0; j < dates.length; j++) if (dates[j].y) { y = dates[j].y; break; }
       dates.push({ s: m.index, e: m.index + m[0].length, y: y, m: mo, d: d });
+    });
+
+    // 해가 없는 'MM/DD'(12/04). 10/10 같은 점수와 헷갈리지 않게 두 수가 같으면 두고, 둘 다 두 자리일 때만 잡는다
+    each(/(?<![\d\/.:-])(0[1-9]|1[0-2])\/(0[1-9]|[12]\d|3[01])(?![\d\/.:-]|\s?(?:점|mmHg|회|개|번))/g, function (m) {
+      if (m[1] === m[2]) return;
+      var y = 0;
+      for (var i = 0; i < dates.length; i++) {
+        if (dates[i].s <= m.index && m.index < dates[i].e) return;
+        if (dates[i].y && dates[i].s < m.index) y = dates[i].y;
+      }
+      if (!y) for (var j = 0; j < dates.length; j++) if (dates[j].y) { y = dates[j].y; break; }
+      dates.push({ s: m.index, e: m.index + m[0].length, y: y, m: +m[1], d: +m[2] });
     });
 
     // 생년월일: 이름표 바로 뒤의 날짜
