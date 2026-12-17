@@ -72,9 +72,16 @@ footer { display: flex; flex-direction: column; gap: 8px; }
 .trust li + li { margin-top: 3px; }
 
 main { display: flex; flex-direction: column; gap: 12px; }
-.work { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: stretch; }
-.pane, .back, .limits { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
-.pane { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.work {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px 16px;
+  grid-template-areas: "hl hr" "src out" "warn warn" "strip strip";
+  background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px;
+}
+.hl { grid-area: hl; } .hr { grid-area: hr; }
+#src { grid-area: src; } #out { grid-area: out; }
+.warn { grid-area: warn; }
+.strip { grid-area: strip; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 34px; }
+.strip .addrow { margin-left: auto; flex: 0 1 320px; }
 .panehead { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 34px; }
 .grow { flex: 1; }
 .badge { font-size: 12px; color: var(--c-contact-ink); background: var(--c-contact); border-radius: 999px; padding: 2px 9px; }
@@ -96,14 +103,13 @@ textarea, .out {
   color: var(--ink); font: 13.5px/1.7 var(--mono); padding: 12px; white-space: pre-wrap;
   overflow-wrap: anywhere; tab-size: 4;
 }
-textarea { resize: vertical; display: block; }
-#src { flex: 1; min-height: 420px; }
+textarea { resize: none; display: block; }
+#src, #out { height: min(64vh, 640px); min-height: 260px; overflow: auto; }
 #src.drag { outline: 2px dashed var(--accent); outline-offset: -4px; }
-#out { flex: 1; min-height: 300px; max-height: 70vh; overflow: auto; }
 .out:empty::before { content: "가린 글이 여기에 보입니다."; color: var(--muted); font-family: var(--font); }
 #restored:empty::before { content: "되돌린 글이 여기에 보입니다."; }
 
-.groups { display: flex; flex-wrap: wrap; gap: 6px; min-height: 28px; }
+.groups { display: flex; flex-wrap: wrap; gap: 6px; }
 .gchip {
   font: inherit; font-size: 12.5px; border: 1px solid transparent; border-radius: 999px; padding: 2px 10px;
   cursor: pointer; display: inline-flex; gap: 6px; align-items: center;
@@ -116,7 +122,7 @@ textarea { resize: vertical; display: block; }
 .none { color: var(--muted); font-size: 13px; }
 
 .tok {
-  font: inherit; border: 0; border-radius: 4px; padding: 1px 3px; margin: 0; cursor: pointer;
+  font: inherit; line-height: 1.25; border: 0; border-radius: 4px; padding: 0 3px; margin: 0; cursor: pointer;
   font-weight: 600; white-space: pre-wrap;
 }
 .tok.off { background: transparent !important; color: inherit !important; font-weight: 400; text-decoration: underline dashed; text-underline-offset: 3px; }
@@ -129,7 +135,7 @@ textarea { resize: vertical; display: block; }
 .g-custom { background: var(--c-custom); color: var(--c-custom-ink); }
 
 .under { display: flex; flex-direction: column; gap: 8px; }
-.addrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13.5px; }
+.addrow { display: flex; align-items: center; gap: 8px; font-size: 13.5px; }
 .addrow input { flex: 1 1 160px; min-width: 0; }
 .terms { display: flex; flex-wrap: wrap; gap: 6px; }
 .terms:empty { display: none; }
@@ -155,8 +161,9 @@ textarea { resize: vertical; display: block; }
 }
 
 @media (max-width: 860px) {
-  .work, .backgrid { grid-template-columns: minmax(0, 1fr); }
-  #src { min-height: 220px; }
+  .work { grid-template-columns: minmax(0, 1fr); grid-template-areas: "hl" "src" "hr" "out" "warn" "strip"; }
+  #src { height: 30vh; min-height: 160px; } #out { height: 44vh; }
+  .strip .addrow { margin-left: 0; flex: 1 1 100%; }
   main { padding-left: 16px; padding-right: 16px; }
 }
 @media (prefers-reduced-motion: no-preference) {

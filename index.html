@@ -14,40 +14,37 @@
 <main>
   <h1>개인정보 가리개</h1>
   <section class="work" aria-label="가리기">
-    <div class="pane">
-      <div class="panehead">
-        <h2>원문</h2>
-        <span class="grow"></span>
-        <button type="button" class="btn" id="openBtn">파일</button>
-        <button type="button" class="btn" id="clearBtn">지우기</button>
-        <button type="button" class="btn" id="copySrc">복사</button>
-        <input type="file" id="file" accept=".txt,.csv,.tsv,.md,.json,.xml,.hl7,text/*" hidden>
-      </div>
-      <textarea id="src" spellcheck="false" autocomplete="off" autocapitalize="off"
-        placeholder="검사 결과나 기록을 붙여 넣으세요."></textarea>
+    <div class="panehead hl">
+      <h2>원문</h2>
+      <span class="grow"></span>
+      <button type="button" class="btn" id="openBtn">파일</button>
+      <button type="button" class="btn" id="clearBtn">지우기</button>
+      <button type="button" class="btn" id="copySrc">복사</button>
+      <input type="file" id="file" accept=".txt,.csv,.tsv,.md,.json,.xml,.hl7,text/*" hidden>
     </div>
-
-    <div class="pane">
-      <div class="panehead">
-        <h2>가린 결과</h2>
-        <span class="grow"></span>
-        <label class="sel" for="dateMode">날짜
-          <select id="dateMode" autocomplete="off">
-            <option value="relative">간격만 남김 [D+3]</option>
-            <option value="mask">모두 가림</option>
-            <option value="keep">그대로 둠</option>
-          </select>
-        </label>
-        <button type="button" class="btn primary" id="copyBtn">복사</button>
-      </div>
+    <div class="panehead hr">
+      <h2>가린 결과</h2>
+      <span class="grow"></span>
+      <label class="sel" for="dateMode">날짜
+        <select id="dateMode" autocomplete="off">
+          <option value="relative">간격만 남김 [D+3]</option>
+          <option value="mask">모두 가림</option>
+          <option value="keep">그대로 둠</option>
+        </select>
+      </label>
+      <button type="button" class="btn primary" id="copyBtn">복사</button>
+    </div>
+    <textarea id="src" spellcheck="false" autocomplete="off" autocapitalize="off"
+      placeholder="검사 결과나 기록을 붙여 넣으세요."></textarea>
+    <div class="out" id="out" tabindex="0" aria-label="가린 결과"></div>
+    <div class="warn" id="warn" role="status" hidden><span id="warnText"></span><button type="button" class="btn" id="warnReset">모두 다시 가리기</button></div>
+    <div class="strip">
       <div class="groups" id="groups" aria-label="가린 종류"></div>
-      <div class="warn" id="warn" role="status" hidden><span id="warnText"></span><button type="button" class="btn" id="warnReset">모두 다시 가리기</button></div>
-      <div class="out" id="out" tabindex="0" aria-label="가린 결과"></div>
+      <div class="terms" id="terms"></div>
       <form class="addrow" id="addForm">
         <input type="text" id="addTerm" autocomplete="off" aria-label="더 가릴 낱말" placeholder="더 가릴 낱말">
         <button type="submit" class="btn">가리기</button>
       </form>
-      <div class="terms" id="terms"></div>
     </div>
   </section>
 
