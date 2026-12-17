@@ -286,6 +286,23 @@
       if (m[1].length < 2 && m[0].indexOf(' ') < 0) return;
       add(m.index, m.index + m[0].length, 'hospital');
     });
+    // 영문 병원 이름과 약자
+    each(/\b(?:[A-Z][A-Za-z.'-]+\s){1,4}(?:University\s)?(?:Hospital|Medical\sCent(?:er|re)|Clinic)\b/g, function (m) {
+      if (!/^(The|This|Our|Other|Local|Outside|Another|Private|General|University|Refer|Transfer)\s/.test(m[0])) add(m.index, m.index + m[0].length, 'hospital');
+    });
+    // 다른 뜻이 없는 약자는 어디서나
+    each(/\b(?:SNUH|SNUBH|SNUCH|KUMC|KUAH|KUGH|YUMC|YUHS|KHMC|KHUH|CNUH|CNUHH|PNUH|PNUYH|KNUH|KNUCH|JNUH|JBUH|CBNUH|GNUH|GNUCH|DSMC|KMUH|EUMC|HYUH|HYUMC|AJMC|AUMC|CAUH|SCHMC|SCHUH|IJPH|KBSMC|WKUH|YNUH|KYUH|DUIH|DKUH|GMC|ISH|NHIMC|BRMH|Severance|Sinchon\sSeverance|Gangnam\sSeverance)\b/g, function (m) {
+      add(m.index, m.index + m[0].length, 'hospital');
+    });
+    // 다른 뜻도 있는 약자(SMC·AMC·CMC…)나 처음 보는 약자는 병원 자리일 때만: at SMC, from AMC, SMC에서
+    var ABBR = '([A-Z]{1,5}(?:MC|UH|NUH|H))';
+    function hospAbbr(m) {
+      if (/^(LMC|ICH|SDH|EDH|SAH|IVH|ADH|LDH|TSH|FSH|GH|LH|PTH|BPH|LVH|RVH|PPH|PAH|DAH|NPH|IIH|MCH|CMH|ACTH|AIH|CAH|DISH|FISH)$/.test(m[1])) return;
+      add(m.indices[1][0], m.indices[1][1], 'hospital');
+    }
+    each(new RegExp('(?:\\b(?:at|from|via|to|in)\\s|@\\s?)' + ABBR + '\\b', 'dg'), hospAbbr);
+    each(new RegExp('\\b' + ABBR + '\\s?(?=에서|으로|로\\s?전원|외래|내원|입원|전원|의뢰|진료|수술|f\\/u|F\\/U|OPD|ER\\b)', 'dg'), hospAbbr);
+
     each(/(?<![\d.])\d{1,3}\s?[A-Za-z]?\s?병동/g, function (m) { add(m.index, m.index + m[0].length, 'room'); });
     each(/(?<![\d.])\d{3,4}\s?호실?(?![가-힣])/g, function (m) { add(m.index, m.index + m[0].length, 'room'); });
     each(/(?:병동|병실|침상)\s*[:：]\s*([A-Za-z0-9가-힣-]{1,12})/dg, function (m) {

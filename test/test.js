@@ -71,5 +71,9 @@ run('한 해 넘는 간격', '2024-03-03 내원, 2024-03-03 기록. 2023-03-04 �
 run('해 없는 월/일·면허번호', '내원 2026/12/17 09:29, 기준일자 2026-12-17. 12/04 fever로 내원, N/V 12/16 #1회. 면허번호 : 제474159호\n통증 10/10, BP 90/55, motor 5/5, OT/PT 20/10, GCS 15/15, (-/-)',
   ['12/04', '12/16', '474159', '2026'], ['[D-13]', '[D-1]', '10/10', '90/55', '5/5', '20/10', '15/15', '(-/-)', '09:29'], { lossy: true });
 
+run('영문 병원 약자', 's/p op (at SMC). f/u at AMC OPD. SNUH에서 전원. CMC 외래 f/u 중. Transferred from Hanbit University Hospital.\n1st CMC joint pain, vascular SMC proliferation, LMC에서 약 복용, at ER, at ICU, LDH 300, BPH, r/o SAH, AMC 0.5',
+  ['at SMC', 'at AMC', 'SNUH', 'CMC 외래', 'Hanbit'],
+  ['1st CMC joint', 'vascular SMC', 'LMC에서', 'at ER', 'at ICU', 'LDH 300', 'BPH', 'r/o SAH', 'AMC 0.5']);
+
 console.log(fail ? fail + ' / ' + n + ' 실패' : n + '개 모두 통과');
 process.exit(fail ? 1 : 0);
