@@ -4,9 +4,9 @@
   var P = window.PhiMask;
   var $ = function (id) { return document.getElementById(id); };
   var src = $('src'), out = $('out'), groups = $('groups'), terms = $('terms');
-  var reply = $('reply'), restored = $('restored'), floatBtn = $('floatBtn'), toast = $('toast');
+  var floatBtn = $('floatBtn'), toast = $('toast');
 
-  var S = { extra: [], offKeys: {}, offGroups: {}, result: null, sample: true };
+  var S = { extra: [], offKeys: {}, offGroups: {}, result: null };
   var NOTE = '아래 글에서 [환자1], [병원1] 같은 대괄호 표시는 개인정보를 가린 자리입니다. ' +
              '[D+0]은 기준일, [D+n]은 그 n일 뒤, [D-n]은 n일 전, [D-3y58d]는 3년 58일 전이라는 뜻이니 표시를 그대로 써서 답해 주세요.\n\n';
 
@@ -75,20 +75,13 @@
       terms.appendChild(b);
     });
 
-    $('sampleBadge').hidden = !S.sample;
-    renderBack();
-  }
-
-  function renderBack() {
-    restored.textContent = reply.value && S.result ? P.restore(reply.value, S.result.map) : '';
   }
 
   var timer;
   function later() { clearTimeout(timer); timer = setTimeout(render, 120); }
 
-  function setText(t, isSample) {
+  function setText(t) {
     src.value = t;
-    S.sample = !!isSample;
     S.offKeys = {};
     render();
   }
@@ -116,13 +109,11 @@
   }
 
   /* 입력 */
-  src.addEventListener('input', function () { S.sample = false; later(); });
+  src.addEventListener('input', later);
   $('dateMode').addEventListener('change', render);
-  $('sampleBtn').addEventListener('click', function () { setText(window.PHI_SAMPLE, true); });
   $('clearBtn').addEventListener('click', function () {
     S.extra = [];
-    reply.value = '';
-    setText('', false);
+    setText('');
     src.focus();
   });
 
@@ -137,7 +128,7 @@
         try { t = new TextDecoder('euc-kr').decode(buf); } catch (e) { /* utf-8 그대로 */ }
       }
       if (/\u0000/.test(t)) { say('글자로 된 파일(txt·csv)만 열 수 있습니다.'); return; }
-      setText(t.replace(/\r\n?/g, '\n'), false);
+      setText(t.replace(/\r\n?/g, '\n'));
     };
     fr.onerror = function () { say('파일을 읽지 못했습니다.'); };
     fr.readAsArrayBuffer(f);
@@ -223,14 +214,8 @@
   /* 복사·되돌리기 */
   $('copyBtn').addEventListener('click', function () {
     if (!S.result || !S.result.text.trim()) { say('복사할 글이 없습니다.'); return; }
-    var masked = S.result.map.length > 0;
-    copy(($('note').checked && masked ? NOTE : '') + S.result.text, '가린 글을 복사했습니다');
-  });
-  reply.addEventListener('input', renderBack);
-  $('copyBack').addEventListener('click', function () {
-    if (!restored.textContent) { say('되돌린 글이 없습니다.'); return; }
-    copy(restored.textContent, '되돌린 글을 복사했습니다');
+    copy((S.result.map.length ? NOTE : '') + S.result.text, '가린 글을 복사했습니다');
   });
 
-  setText(window.PHI_SAMPLE, true);
+  render();
 })();

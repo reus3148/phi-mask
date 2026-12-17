@@ -4,7 +4,6 @@
 
 - `index.html` · `style.css` · `app.js` — 화면
 - `mask.js` — 찾기(`detect`) · 가리기(`mask`) · 되돌리기(`restore`)
-- `sample.js` — 처음에 보이는 예시(지어낸 환자)
 - `test/test.js` — 지어낸 기록으로 하는 시험: `node test/test.js`
 - `vercel.json` — 보안 머리줄(CSP `connect-src 'none'`: 페이지가 어디로도 요청을 보내지 못한다)
 

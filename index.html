@@ -11,37 +11,20 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="top">
-  <div class="brand">
-    <h1>개인정보 가리개</h1>
-    <p>검사 결과와 의무기록을 AI에 넣기 전에 이름·번호·날짜를 가립니다.</p>
-  </div>
-  <details class="trust" id="trust">
-    <summary><span class="dot" aria-hidden="true"></span>붙여 넣은 글은 이 기기 밖으로 나가지 않습니다</summary>
-    <ul>
-      <li>서버가 없습니다. 찾기와 가리기는 모두 이 브라우저 안에서 합니다.</li>
-      <li>이 페이지는 보안 정책(CSP <code>connect-src 'none'</code>)으로 어떤 주소로도 요청을 보낼 수 없게 막혀 있습니다. 개발자 도구의 네트워크 탭에서 확인할 수 있습니다.</li>
-      <li>글을 저장하지 않습니다. 탭을 닫으면 사라집니다.</li>
-      <li>페이지를 연 뒤에는 인터넷을 꺼도 그대로 작동합니다.</li>
-      <li>코드는 <a href="https://github.com/reus3148/phi-mask" rel="noopener noreferrer" target="_blank">GitHub</a>에 공개되어 있습니다.</li>
-    </ul>
-  </details>
-</header>
-
 <main>
+  <h1>개인정보 가리개</h1>
   <section class="work" aria-label="가리기">
     <div class="pane">
       <div class="panehead">
         <h2>원문</h2>
-        <span class="badge" id="sampleBadge">예시 · 지어낸 환자</span>
         <span class="grow"></span>
-        <button type="button" class="btn" id="openBtn">파일 열기</button>
-        <button type="button" class="btn" id="sampleBtn">예시</button>
+        <button type="button" class="btn" id="openBtn">파일</button>
         <button type="button" class="btn" id="clearBtn">지우기</button>
+        <button type="button" class="btn primary" id="copyBtn">가린 글 복사</button>
         <input type="file" id="file" accept=".txt,.csv,.tsv,.md,.json,.xml,.hl7,text/*" hidden>
       </div>
       <textarea id="src" spellcheck="false" autocomplete="off" autocapitalize="off"
-        placeholder="여기에 검사 결과나 기록을 붙여 넣으세요. 텍스트 파일을 끌어다 놓아도 됩니다."></textarea>
+        placeholder="검사 결과나 기록을 붙여 넣으세요."></textarea>
     </div>
 
     <div class="pane">
@@ -55,51 +38,36 @@
             <option value="keep">그대로 둠</option>
           </select>
         </label>
-        <button type="button" class="btn primary" id="copyBtn">복사</button>
       </div>
       <div class="groups" id="groups" aria-label="가린 종류"></div>
       <div class="warn" id="warn" role="status" hidden><span id="warnText"></span><button type="button" class="btn" id="warnReset">모두 다시 가리기</button></div>
       <div class="out" id="out" tabindex="0" aria-label="가린 결과"></div>
-      <div class="under">
-        <form class="addrow" id="addForm">
-          <label for="addTerm">더 가릴 낱말</label>
-          <input type="text" id="addTerm" autocomplete="off" placeholder="예: 직장 이름, 별명">
-          <button type="submit" class="btn">가리기</button>
-        </form>
-        <div class="terms" id="terms"></div>
-        <label class="check" for="note"><input type="checkbox" id="note" checked autocomplete="off"> 복사할 때 표시 설명 한 줄을 앞에 붙이기</label>
-        <p class="hint">가린 표시를 누르면 원래 글자로 돌아가고, 결과에서 글자를 끌어 고르면 가릴 수 있습니다. 자동 찾기는 완벽하지 않으니 복사하기 전에 한 번 훑어보세요.</p>
-      </div>
+      <form class="addrow" id="addForm">
+        <input type="text" id="addTerm" autocomplete="off" aria-label="더 가릴 낱말" placeholder="더 가릴 낱말">
+        <button type="submit" class="btn">가리기</button>
+      </form>
+      <div class="terms" id="terms"></div>
     </div>
   </section>
 
-  <section class="back" aria-label="되돌리기">
-    <div class="panehead">
-      <h2>AI의 답을 원래 이름·날짜로 되돌리기</h2>
-      <span class="grow"></span>
-      <button type="button" class="btn" id="copyBack">복사</button>
-    </div>
-    <div class="backgrid">
-      <textarea id="reply" spellcheck="false" autocomplete="off" placeholder="AI가 준 답을 붙여 넣으면 [환자1], [D+3] 같은 표시를 원래 글자로 바꿉니다. 위의 원문이 그대로 있는 동안만 됩니다."></textarea>
-      <div class="out" id="restored" aria-label="되돌린 글"></div>
-    </div>
-  </section>
-
-  <section class="limits" aria-label="한계">
-    <h2>알아 둘 점</h2>
-    <ul>
-      <li>법적인 비식별 조치를 보증하지 않습니다. 드문 병명에 지역·직업이 함께 있으면 이름이 없어도 누구인지 드러날 수 있습니다.</li>
-      <li>이름표나 호칭 없이 본문에 섞인 이름, 흔하지 않은 이름은 놓칠 수 있습니다. 그런 이름은 '더 가릴 낱말'에 넣으세요.</li>
-      <li>병원의 AI 사용 규정을 대신하지 않습니다. 스캔 이미지와 사진 속 글자는 가리지 못합니다.</li>
-    </ul>
-  </section>
+  <footer>
+    <details class="trust" id="trust">
+      <summary><span class="dot" aria-hidden="true"></span>붙여 넣은 글은 이 기기 밖으로 나가지 않습니다</summary>
+      <ul>
+        <li>서버가 없습니다. 찾기와 가리기는 모두 이 브라우저 안에서 합니다.</li>
+        <li>이 페이지는 보안 정책(CSP <code>connect-src 'none'</code>)으로 어떤 주소로도 요청을 보낼 수 없습니다. 개발자 도구의 네트워크 탭에서 확인할 수 있습니다.</li>
+        <li>글을 저장하지 않습니다. 탭을 닫으면 사라집니다.</li>
+        <li>코드는 <a href="https://github.com/reus3148/phi-mask" rel="noopener noreferrer" target="_blank">GitHub</a>에 공개되어 있습니다.</li>
+      </ul>
+    </details>
+    <p class="hint">자동 찾기는 완벽하지 않습니다. 복사하기 전에 훑어보세요. 표시를 누르면 풀리고, 글자를 끌어 고르면 가릴 수 있습니다. 법적인 비식별 조치나 병원 규정을 대신하지 않습니다.</p>
+  </footer>
 </main>
 
 <button type="button" class="float" id="floatBtn" hidden>고른 글자 가리기</button>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
 <script src="mask.js"></script>
-<script src="sample.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
