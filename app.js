@@ -212,6 +212,10 @@
   });
 
   /* 복사·되돌리기 */
+  $('copySrc').addEventListener('click', function () {
+    if (!src.value.trim()) { say('복사할 글이 없습니다.'); return; }
+    copy(src.value, '원문을 복사했습니다');
+  });
   $('copyBtn').addEventListener('click', function () {
     if (!S.result || !S.result.text.trim()) { say('복사할 글이 없습니다.'); return; }
     copy((S.result.map.length ? NOTE : '') + S.result.text, '가린 글을 복사했습니다');
