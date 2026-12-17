@@ -308,6 +308,17 @@
 
   function dayNumber(d) { return Math.round(Date.UTC(d.y, d.m - 1, d.d) / 86400000); }
 
+  // 간격을 적는 꼴: 한 해가 안 되면 날 수(58), 넘으면 달력으로 센 해와 남은 날(3y58d)
+  function span(fromDay, days) {
+    if (days < 365) return String(days);
+    var a = new Date(fromDay * 86400000), b = new Date((fromDay + days) * 86400000);
+    var y = b.getUTCFullYear() - a.getUTCFullYear();
+    var anniv = Date.UTC(a.getUTCFullYear() + y, a.getUTCMonth(), a.getUTCDate());
+    if (anniv > b.getTime()) { y--; anniv = Date.UTC(a.getUTCFullYear() + y, a.getUTCMonth(), a.getUTCDate()); }
+    if (y < 1) return String(days);
+    return y + 'y' + Math.round((b.getTime() - anniv) / 86400000) + 'd';
+  }
+
   /* ── 가리기 ───────────────────────────────────────── */
   // opts: dateMode 'relative'(기본) | 'mask' | 'keep', offKeys[], offGroups[]
   function mask(text, spans, opts) {
@@ -337,7 +348,7 @@
       if (sp.type === 'age') return '90+';
       if (sp.type === 'date' && mode === 'relative' && sp.date) {
         var diff = dayNumber(sp.date) - base;
-        return '[D' + (diff < 0 ? '-' + (-diff) : '+' + diff) + ']';
+        return '[D' + (diff < 0 ? '-' : '+') + span(Math.min(dayNumber(sp.date), base), Math.abs(diff)) + ']';
       }
       var k = sp.type + '|' + sp.key;
       if (!tokenOf[k]) {

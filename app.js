@@ -8,7 +8,7 @@
 
   var S = { extra: [], offKeys: {}, offGroups: {}, result: null, sample: true };
   var NOTE = '아래 글에서 [환자1], [병원1] 같은 대괄호 표시는 개인정보를 가린 자리입니다. ' +
-             '[D+0]은 기준일, [D+n]은 그 n일 뒤, [D-n]은 n일 전이라는 뜻이니 표시를 그대로 써서 답해 주세요.\n\n';
+             '[D+0]은 기준일, [D+n]은 그 n일 뒤, [D-n]은 n일 전, [D-3y58d]는 3년 58일 전이라는 뜻이니 표시를 그대로 써서 답해 주세요.\n\n';
 
   function el(tag, cls, text) {
     var e = document.createElement(tag);
