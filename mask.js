@@ -44,7 +44,7 @@
     '진단 진료 조금 조치 유지 유의 전체 전달 전화 한번 한참 현상 성상 성별 성명 구성 구분 고민 고지 ' +
     '공유 공지 문의 문진 민원 반영 방문 배정 변경 서명 선정 설명 소견 손상 송부 신청 신환 안정 양호 ' +
     '연기 연장 연세 오전 오후 우선 원인 유선 임의 장애 전신 조정 주문 지원 지정 차이 채용 천천 추정 ' +
-    '배상 올림 도움 도착 하루 하나님 함께 허용 현지인 홍보 고유 고정 남은 노인성 마음 명의 반대 변동 봉합').split(' ');
+    '소화기 정형 성형 이식 배상 올림 도움 도착 하루 하나님 함께 허용 현지인 홍보 고유 고정 남은 노인성 마음 명의 반대 변동 봉합').split(' ');
   var NOT_VALUE = ['미상', '없음', '해당없음', '본인', '동일', '상동', '확인', '미기재', '익명', '비공개',
                    '남자', '여자', '남성', '여성', '선생님', '교수님', '미정', '불명'];
   var HOSP_STOP = ('타 외부 개인 대학 종합 상급종합 요양 로컬 동네 근처 인근 해당 다른 본 국회 전문 일반 지역 ' +
@@ -134,7 +134,7 @@
       if (y && !validMD(mo, d)) return;
       dates.push({ s: s, e: e, y: y, m: mo, d: d });
     }
-    each(/(?<![\d.\/-])((?:19|20)\d{2})\s?([-.\/])\s?(\d{1,2})\s?\2\s?(\d{1,2})(?![\d\/-]|\.\d)/g, function (m) {
+    each(/(?<!\d)(?<!\d\.)((?:19|20)\d{2})\s?([-.\/])\2?\s?(\d{1,2})\s?\2\s?(\d{1,2})(?!\d)/g, function (m) {
       addDate(m.index, m.index + m[0].length, +m[1], +m[3], +m[4]);
     });
     each(/((?:19|20)\d{2})\s?년\s?(\d{1,2})\s?월\s?(\d{1,2})\s?일/g, function (m) {
@@ -153,30 +153,46 @@
     each(/\b(\d{1,2})(?:st|nd|rd|th)?\s+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?,?\s+((?:19|20)\d{2})\b/gi, function (m) {
       addDate(m.index, m.index + m[0].length, +m[3], MONTHS[m[2].toLowerCase()], +m[1]);
     });
+    // 해와 달만: 2024.08, 2026년 7월 → 그 달 1일로 센다
+    each(/(?<!\d)(?<!\d\.)((?:19|20)\d{2})\.\s?(0?[1-9]|1[0-2])(?!\d|\.\s?\d|\.\.|\s?[-\/]\s?\d{1,2}(?!\d))/g, function (m) {
+      addDate(m.index, m.index + m[0].length, +m[1], +m[2], 1);
+    });
+    each(/((?:19|20)\d{2})\s?년\s?(\d{1,2})\s?월(?!\s?\d)/g, function (m) {
+      addDate(m.index, m.index + m[0].length, +m[1], +m[2], 1);
+    });
     dates.sort(function (a, b) { return a.s - b.s || b.e - a.e; });
-    // 해가 없는 'M월 D일'은 바로 앞 날짜의 해를 따른다
-    each(/(?<![\d년]\s?)(?<!\d)(\d{1,2})\s?월\s?(\d{1,2})\s?일/g, function (m) {
-      var mo = +m[1], d = +m[2], y = 0;
-      if (!validMD(mo, d)) return;
-      for (var i = 0; i < dates.length; i++) {
-        if (dates[i].s <= m.index && m.index < dates[i].e) return;   // 이미 잡힌 날짜의 일부
-        if (dates[i].y && dates[i].s < m.index) y = dates[i].y;
-      }
-      if (!y) for (var j = 0; j < dates.length; j++) if (dates[j].y) { y = dates[j].y; break; }
-      dates.push({ s: m.index, e: m.index + m[0].length, y: y, m: mo, d: d });
-    });
 
-    // 해가 없는 'MM/DD'(12/04). 10/10 같은 점수와 헷갈리지 않게 두 수가 같으면 두고, 둘 다 두 자리일 때만 잡는다
-    each(/(?<![\d\/.:-])(0[1-9]|1[0-2])\/(0[1-9]|[12]\d|3[01])(?![\d\/.:-]|\s?(?:점|mmHg|회|개|번))/g, function (m) {
-      if (m[1] === m[2]) return;
+    /* 해가 없는 날짜: 바로 앞에 나온 온전한 날짜의 해를 따른다(없으면 첫 날짜의 해) */
+    var full = dates.slice();
+    function shortDate(s, e, mo, d) {
+      if (!validMD(mo, d)) return;
       var y = 0;
-      for (var i = 0; i < dates.length; i++) {
-        if (dates[i].s <= m.index && m.index < dates[i].e) return;
-        if (dates[i].y && dates[i].s < m.index) y = dates[i].y;
+      for (var i = 0; i < full.length; i++) {
+        if (full[i].s < e && s < full[i].e) return;   // 이미 잡힌 날짜의 일부
+        if (full[i].s < s) y = full[i].y;
       }
-      if (!y) for (var j = 0; j < dates.length; j++) if (dates[j].y) { y = dates[j].y; break; }
-      dates.push({ s: m.index, e: m.index + m[0].length, y: y, m: +m[1], d: +m[2] });
+      if (!y && full.length) y = full[0].y;
+      dates.push({ s: s, e: e, y: y, m: mo, d: d });
+    }
+    function md(re, mi, di) {
+      each(re, function (m) { shortDate(m.indices[mi][0], m.indices[di][1], +m[mi], +m[di]); });
+    }
+    md(/(?<![\d년]\s?)(?<!\d)(\d{1,2})\s?월\s?(\d{1,2})\s?일/dg, 1, 2);
+    // 12/04: 10/10 같은 점수와 헷갈리지 않게 두 수가 같으면 두고, 둘 다 두 자리일 때만
+    each(/(?<![\d\/.:-])(0[1-9]|1[0-2])\/(0[1-9]|[12]\d|3[01])(?![\d\/.:-]|\s?(?:점|mmHg|회|개|번))/g, function (m) {
+      if (m[1] !== m[2]) shortDate(m.index, m.index + m[0].length, +m[1], +m[2]);
     });
+    // 04.08, 03-07: 달이 0으로 시작하면 소수가 아니다
+    md(/(?<![\d.\/:-])(0[1-9])[.-](0[1-9]|[12]\d|3[01])(?!\d|[.\/:]\d)/dg, 1, 2);
+    // ~ 11-21, ~03-18: 물결 뒤
+    md(/~\s?(1[0-2]|0?[1-9])[-.](0?[1-9]|[12]\d|3[01])(?!\d|[.\/:]\d)/dg, 1, 2);
+    // 줄 맨 앞의 5.21, 6.03, 8/18 (경과기록의 날짜 줄)
+    md(/^[ \t]*(1[0-2]|0?[1-9])\.(0?[1-9]|[12]\d|3[01])(?=[ \t]|$)/dgm, 1, 2);
+    each(/^[ \t]*(1[0-2]|0?[1-9])\/(0?[1-9]|[12]\d|3[01])(?=[ \t]+\S)/dgm, function (m) {
+      if (+m[1] !== +m[2]) shortDate(m.indices[1][0], m.indices[2][1], +m[1], +m[2]);
+    });
+    // 2.27 Adm, 1.17부터: 뒤에 입원·기간을 뜻하는 말이 올 때
+    md(/(?<![\d.\/-])(1[0-2]|[1-9])\.(0?[1-9]|[12]\d|3[01])(?=\s?(?:adm\b|Adm\b|ADM\b|부터|까지|입원|퇴원))/dg, 1, 2);
 
     // 생년월일: 이름표 바로 뒤의 날짜
     var birthAt = {};
@@ -286,6 +302,33 @@
       if (m[1].length < 2 && m[0].indexOf(' ') < 0) return;
       add(m.index, m.index + m[0].length, 'hospital');
     });
+    var DEPT = ('혈액종양 감염 소화기 호흡기 순환기 심장 신장 내분비 내분비대사 류마티스 알레르기 종양 일반 신경 정형 성형 ' +
+      '흉부 심장혈관흉부 소아 소아청소년 이식 혈관 유방 대장항문 간담췌 위장관 본원 타원 타병원 외부 개인 로컬 동네 가정의학 ' +
+      '재활의학 영상의학 핵의학 방사선종양학 마취통증의학 응급의학 진단검사의학 병리 비뇨의학 정신건강의학 정신 산부인 피부 ' +
+      '이비인후 구강악안면 치과 통합 노년 입원 외상 중환자 상급 대학').split(' ');
+    var SPEC = '병원|의료원|의원|내과|안과|외과|이비인후과|피부과|소아과|소아청소년과|정형외과|신경외과|산부인과|비뇨기과|비뇨의학과|신경과|정신과|가정의학과|치과|한의원|클리닉|센터|약국';
+    function clinic(s, e, name) {
+      var pre = name.replace(new RegExp('\\s?(?:' + SPEC + ')$'), '').replace(/\s/g, '');
+      pre = pre.replace(/(정형|신경|산부인|이비인후|비뇨기|비뇨의학|소아청소년|가정의학)$/, '');
+      if (!pre || DEPT.indexOf(pre) >= 0 || HOSP_STOP.indexOf(pre) >= 0) return;
+      add(s, e, 'hospital');
+    }
+    // (마리아 의원), (김철수내과): 괄호 안에 통째로 든 기관 이름
+    each(new RegExp('\\(\\s*([가-힣A-Za-z][가-힣A-Za-z ]{1,14}?\\s?(?:' + SPEC + '))\\s*\\)', 'dg'), function (m) {
+      clinic(m.indices[1][0], m.indices[1][1], m[1]);
+    });
+    // 사람 이름을 딴 의원: 김철수내과, 박영희 안과
+    each(new RegExp('(?<![가-힣])([가-힣]{2,4})\\s?(?:' + SPEC + ')(?:의원)?(?![가-힣])', 'dg'), function (m) {
+      if (nameLike(m[1])) add(m.index, m.index + m[0].length, 'hospital');
+    });
+    // LMC(…), 동네의원(…): 괄호 안은 기관 이름
+    each(/(?:LMC|local|Local|동네\s?의원|개인\s?의원|타\s?병원|타원)\s?\(\s*([^)\n]{2,20}?)\s*\)/dg, function (m) {
+      add(m.indices[1][0], m.indices[1][1], 'hospital');
+    });
+    // 분원·지역 이름이 홀로 쓰인 것: 칠곡 시행 불가, 분당에서 전원
+    each(/(?<![가-힣A-Za-z])(칠곡|분당|일산|양산|화순|구로|안암|동탄|평촌|해운대|보라매|상계|목동|신촌|은평|의정부|부천|천안|창원|광명|송도|용인|안산|강남|강북|여의도|부평|세브란스|아산|삼성|성모|인천|대구|부산|대전|울산|서울|청주|춘천|제주|포항|경주|안동|김해|순천|목포|익산|군산|평택)(?=에서|으로|로\s|에\s|병원|분원|본원|\s|[^가-힣A-Za-z]|$)/dg, function (m) {
+      add(m.indices[1][0], m.indices[1][1], 'hospital');
+    });
     // 영문 병원 이름과 약자
     each(/\b(?:[A-Z][A-Za-z.'-]+\s){1,4}(?:University\s)?(?:Hospital|Medical\sCent(?:er|re)|Clinic)\b/g, function (m) {
       if (!/^(The|This|Our|Other|Local|Outside|Another|Private|General|University|Refer|Transfer)\s/.test(m[0])) add(m.index, m.index + m[0].length, 'hospital');
@@ -297,10 +340,10 @@
     // 다른 뜻도 있는 약자(SMC·AMC·CMC…)나 처음 보는 약자는 병원 자리일 때만: at SMC, from AMC, SMC에서
     var ABBR = '([A-Z]{1,5}(?:MC|UH|NUH|H))';
     function hospAbbr(m) {
-      if (/^(LMC|ICH|SDH|EDH|SAH|IVH|ADH|LDH|TSH|FSH|GH|LH|PTH|BPH|LVH|RVH|PPH|PAH|DAH|NPH|IIH|MCH|CMH|ACTH|AIH|CAH|DISH|FISH)$/.test(m[1])) return;
+      if (/^(LMC|MH|PMH|FH|SH|OH|PH|ICH|SDH|EDH|SAH|IVH|ADH|LDH|TSH|FSH|GH|LH|PTH|BPH|LVH|RVH|PPH|PAH|DAH|NPH|IIH|MCH|CMH|ACTH|AIH|CAH|DISH|FISH)$/.test(m[1])) return;
       add(m.indices[1][0], m.indices[1][1], 'hospital');
     }
-    each(new RegExp('(?:\\b(?:at|from|via|to|in)\\s|@\\s?)' + ABBR + '\\b', 'dg'), hospAbbr);
+    each(new RegExp('(?:\\b(?:at|from|via)\\s|@\\s?)' + ABBR + '\\b', 'dg'), hospAbbr);
     each(new RegExp('\\b' + ABBR + '\\s?(?=에서|으로|로\\s?전원|외래|내원|입원|전원|의뢰|진료|수술|f\\/u|F\\/U|OPD|ER\\b)', 'dg'), hospAbbr);
 
     each(/(?<![\d.])\d{1,3}\s?[A-Za-z]?\s?병동/g, function (m) { add(m.index, m.index + m[0].length, 'room'); });
